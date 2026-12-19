@@ -1,7 +1,7 @@
 // Galeria de fotos da festa. Sem servidor: envia e lista direto pelo Cloudinary.
 // Preencha os dois valores abaixo (veja o README, seção "Fotos da festa").
-const CLOUD_NAME = 'SEU_CLOUD_NAME';
-const UPLOAD_PRESET = 'SEU_UPLOAD_PRESET';   // preset "unsigned"
+const CLOUD_NAME = 'hreuhzjn';
+const UPLOAD_PRESET = 'ml_default';   // preset "unsigned"
 const TAG = 'olivia15';
 const MAX_SIDE = 2000;                        // reduz fotos grandes antes de enviar
 const REFRESH_MS = 30000;
