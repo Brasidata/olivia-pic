@@ -2,7 +2,8 @@
 // Preencha os dois valores abaixo (veja o README, seção "Fotos da festa").
 const CLOUD_NAME = 'hreuhzjn';
 const UPLOAD_PRESET = 'ml_default';   // preset "unsigned"
-const TAG = 'olivia15';
+const TAG = 'olivia15-fotos';                 // tag usada nos envios novos
+const LIST_TAGS = [TAG, 'olivia15'];          // tags lidas na galeria (a antiga cobre os testes)
 const MAX_SIDE = 2000;                        // reduz fotos grandes antes de enviar
 const REFRESH_MS = 30000;
 
@@ -32,21 +33,27 @@ function addPhoto(p, prepend = false) {
   prepend ? grid.prepend(a) : grid.append(a);
 }
 
+async function listTag(tag) {
+  const r = await fetch(`${base}/image/list/${tag}.json?t=${Date.now()}`);
+  if (r.status === 404) return [];
+  if (!r.ok) throw new Error(r.status);
+  return (await r.json()).resources;
+}
+
 async function load() {
   if (!configured) return say('Galeria ainda não configurada.', 'erro');
-  try {
-    const r = await fetch(`${base}/image/list/${TAG}.json?t=${Date.now()}`);
-    if (r.status === 404) { if (!seen.size) say('Seja o primeiro a enviar uma foto! ✧'); return; }
-    if (!r.ok) throw new Error(r.status);
-    const { resources } = await r.json();
-    resources.sort((a, b) => b.created_at.localeCompare(a.created_at));
-    const fresh = resources.map(thumb).filter((p) => !seen.has(p.id));
-    // Mais novas primeiro; ao atualizar, as novas entram no topo.
-    (seen.size ? fresh.reverse() : fresh).forEach((p) => addPhoto(p, seen.size > 0));
-    say(seen.size ? '' : 'Seja o primeiro a enviar uma foto! ✧');
-  } catch (e) {
+  const results = await Promise.allSettled(LIST_TAGS.map(listTag));
+  const ok = results.filter((r) => r.status === 'fulfilled');
+  if (!ok.length) {
     if (!seen.size) say('Não foi possível carregar as fotos agora. Tente novamente em instantes.', 'erro');
+    return;
   }
+  const resources = ok.flatMap((r) => r.value);
+  resources.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const fresh = resources.map(thumb).filter((p) => !seen.has(p.id));
+  // Mais novas primeiro; ao atualizar, as novas entram no topo.
+  (seen.size ? fresh.reverse() : fresh).forEach((p) => addPhoto(p, seen.size > 0));
+  say(seen.size ? '' : 'Seja o primeiro a enviar uma foto! ✧');
 }
 
 function shrink(file) {
