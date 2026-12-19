@@ -13,7 +13,7 @@ Enquanto isso não for feito, a página mostra "Galeria ainda não configurada".
 
 ## Publicação
 
-Em *Settings → Pages* do repositório, publique a branch principal na raiz. Para gerar um QR code, use o endereço publicado.
+Em *Settings → Pages* do repositório, publique a branch principal na raiz. O domínio `fotos.olivia.brasidata.com.br` está no arquivo `CNAME`: crie no DNS um registro **CNAME** `fotos.olivia` apontando para `brasidata.github.io` e ative *Enforce HTTPS* em *Settings → Pages*. Para gerar um QR code, use esse endereço.
 
 ## Observações
 
